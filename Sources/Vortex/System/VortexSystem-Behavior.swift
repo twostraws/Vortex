@@ -9,6 +9,10 @@ import Foundation
 
 /// All the VortexSystem methods responsible for managing a live particle system.
 extension VortexSystem {
+    /// The longest time a single update will simulate, so that a long gap between frames
+    /// (such as time spent in the background) cannot create a huge number of particles at once.
+    private static let maximumUpdateInterval: TimeInterval = 0.25
+
     /// The primary method for updating the particle system. This should be called from a
     /// SwiftUI `TimelineView` every time it updates.
     /// - Parameters:
@@ -21,8 +25,11 @@ extension VortexSystem {
         let drawDivisor = drawSize.height / drawSize.width
         let currentTimeInterval = date.timeIntervalSince1970
 
-        let delta = currentTimeInterval - lastUpdate
+        // The first update also covers startTimeOffset, which init subtracted from lastUpdate.
+        let offset = hasUpdated ? 0 : startTimeOffset
+        let delta = min(currentTimeInterval - lastUpdate, Self.maximumUpdateInterval + offset)
         lastUpdate = currentTimeInterval
+        hasUpdated = true
 
         if isEmitting && lastUpdate - lastIdleTime > emissionDuration {
             isEmitting = false
