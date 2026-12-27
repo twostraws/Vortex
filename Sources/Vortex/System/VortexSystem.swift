@@ -50,6 +50,9 @@ public class VortexSystem: Codable, Identifiable, Equatable, Hashable {
     /// The number of seconds to skip forwards (or backwards, if the value is negative) when animation begins.
     var startTimeOffset: TimeInterval = 0
 
+    /// Whether this particle system has been updated at least once.
+    var hasUpdated = false
+
     /// The total number of particles emitted by this system.
     var emissionCount = 0
 
